@@ -4,7 +4,19 @@
 
 This repository is a docs-only guide. It describes a safe local architecture for using selected Telegram chats as context for an AI assistant.
 
-It also covers a common setup blocker: getting `api_id` and `api_hash` from `my.telegram.org` when the Telegram application form returns `ERROR`, especially for users in Russia or similar network environments.
+It puts extra emphasis on the most confusing setup blocker: getting `api_id` and `api_hash` from `my.telegram.org` when the Telegram application form only returns the vague `ERROR` message, especially for users in Russia or similar network environments.
+
+## If You Are Stuck At `my.telegram.org says ERROR`
+
+This is often the hardest part before any AI assistant integration starts. The guide includes a dedicated troubleshooting flow for:
+
+- `my.telegram.org says ERROR`;
+- `ERROR` when creating a Telegram App;
+- getting Telegram API `api_id` and `api_hash`;
+- VPN / proxy problems;
+- phone number country vs IP country mismatch;
+- temporary `hosts` workaround for `my.telegram.org`;
+- what not to do, including repeated automated `/apps/create` requests.
 
 ## Read The Guide
 
@@ -48,7 +60,7 @@ This is not a Telegram bot tutorial, a cloud service, or a full Telegram client.
 - How to use Telegram as context for a local AI assistant.
 - How to connect Telegram to Codex, Claude Code, Cursor, Cline, Roo Code, Aider, Continue, Gemini CLI, OpenCode, or Obsidian without exposing broad write tools.
 - How to get Telegram API `api_id` and `api_hash` from `my.telegram.org`.
-- How to troubleshoot `my.telegram.org ERROR` when creating a Telegram App.
+- How to troubleshoot the vague `my.telegram.org ERROR` / `my.telegram.org says ERROR` message when creating a Telegram App.
 - How to build a read-only Telegram integration with Telethon or another MTProto client.
 - How to choose a safer alternative to broad Telegram MCP tools.
 

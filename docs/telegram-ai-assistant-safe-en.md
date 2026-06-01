@@ -2,9 +2,26 @@
 
 This guide describes a practical way to use selected Telegram chats as context for a local AI assistant, Codex, Claude Code, or another coding agent without giving that agent unrestricted access to your Telegram account.
 
-It also covers a common setup blocker: obtaining Telegram API `api_id` and `api_hash` from `my.telegram.org` when the application form returns `ERROR`.
+It puts extra emphasis on the most confusing setup blocker: obtaining Telegram API `api_id` and `api_hash` from `my.telegram.org` when the application form returns only the vague `ERROR` message without explaining why.
 
 The key idea: let the assistant read scoped work context, but do not expose direct write, edit, delete, contact, group, admin, or raw Telegram tools.
+
+## If You Are Stuck At `my.telegram.org says ERROR`
+
+For many builders, this is the hardest part of connecting Telegram to an AI assistant. Before architecture, SQLite, Obsidian, Codex, or Claude Code, you first need `api_id` and `api_hash`, and `my.telegram.org` may respond with only:
+
+```text
+ERROR
+```
+
+The guide includes a dedicated troubleshooting section for:
+
+- `my.telegram.org says ERROR`;
+- `ERROR` when creating a Telegram App;
+- getting Telegram API `api_id` and `api_hash`;
+- VPN/proxy issues and phone-number-country vs IP-country mismatch;
+- temporary `hosts` workaround for `my.telegram.org`;
+- why you should not automate repeated POST requests to `/apps/create`.
 
 ## The Problem
 
@@ -133,17 +150,25 @@ Before setup or publication, verify the current availability of Telegram develop
 
 This is not legal advice. Network and regulatory conditions change, so verify the current situation yourself.
 
-## Troubleshooting: my.telegram.org ERROR When Creating A Telegram App
+## Troubleshooting: `my.telegram.org says ERROR` When Creating A Telegram App
 
 To read user chats through an MTProto client such as Telethon or TDLib, you need `api_id` and `api_hash`. The official path is to sign in at `my.telegram.org`, open `API development tools`, and create an application.
 
-In practice, users in Russia and similar network environments often hit:
+In practice, users in Russia and similar network environments often do not get a useful validation message. They only see:
 
 ```text
 my.telegram.org says ERROR
 ```
 
-or a similar failure when creating the Telegram application. Public articles and support threads point to several recurring causes:
+or simply:
+
+```text
+ERROR
+```
+
+This is confusing because the issue is usually not Telethon, Codex, Claude Code, Python, or your assistant code. The problem often happens earlier: while creating the Telegram application and obtaining `api_id/api_hash`.
+
+Public articles and support threads point to several recurring causes:
 
 - VPN is enabled and the VPN country does not match the Telegram phone number country;
 - browser extensions, AdBlock, VPN extensions, stale cookies, or cache interfere with the form;
@@ -152,13 +177,14 @@ or a similar failure when creating the Telegram application. Public articles and
 - Telegram temporarily rate-limits the account after repeated attempts;
 - `my.telegram.org` is affected by DNS blocking while the HTTPS endpoint itself may still work.
 
-A practical checklist:
+A practical checklist specifically for `my.telegram.org ERROR`:
 
 1. Try a clean browser or incognito mode with extensions disabled.
 2. Use simple Latin-only `App title` and `Short name`, for example `WorkAssistant`.
 3. Add a real 1-2 sentence description and a normal URL such as `https://example.com`.
 4. If you use a Russian phone number, test without a foreign VPN: Telegram may reject application creation when IP country and phone number country do not match.
 5. If `my.telegram.org` does not open without VPN, review the community `hosts` workaround only if you understand how to revert it.
+6. After obtaining `api_id` and `api_hash`, remove temporary workarounds and keep secrets outside Git.
 
 One community workaround often mentioned is a temporary `hosts` entry:
 
