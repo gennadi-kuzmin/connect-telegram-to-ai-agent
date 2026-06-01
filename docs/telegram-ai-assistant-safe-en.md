@@ -1,6 +1,6 @@
 # How to Connect Telegram to a Local AI Assistant Safely
 
-This guide describes a practical way to use selected Telegram chats as context for a local AI assistant, Codex, or coding agent without giving that agent unrestricted access to your Telegram account.
+This guide describes a practical way to use selected Telegram chats as context for a local AI assistant, Codex, Claude Code, or another coding agent without giving that agent unrestricted access to your Telegram account.
 
 It also covers a common setup blocker: obtaining Telegram API `api_id` and `api_hash` from `my.telegram.org` when the application form returns `ERROR`.
 
@@ -19,6 +19,8 @@ Direct access is risky:
 - API hashes, session files, raw exports, and local databases can leak through Git or screenshots.
 
 The safer path is to build a narrow read-only layer first.
+
+The pattern is not tied to one tool. You can use it with OpenAI Codex, Claude Code, Cursor, Cline, Roo Code, Aider, Continue, Gemini CLI, OpenCode, GitHub Copilot-style agents, and Obsidian or Markdown workflows.
 
 ## Design Principles
 

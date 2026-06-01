@@ -1,6 +1,6 @@
 # How to Connect Telegram to a Local AI Assistant Safely
 
-Практическая инструкция для тех, кто хочет подключить Telegram к локальному AI-ассистенту, Codex или coding agent, но не хочет отдавать агенту право писать, редактировать или удалять сообщения от своего имени.
+Практическая инструкция для тех, кто хочет подключить Telegram к локальному AI-ассистенту, Codex, Claude Code или другому coding agent, но не хочет отдавать агенту право писать, редактировать или удалять сообщения от своего имени.
 
 This repository is a docs-only guide. It describes a safe local architecture for using selected Telegram chats as context for an AI assistant.
 
@@ -46,11 +46,15 @@ This is not a Telegram bot tutorial, a cloud service, or a full Telegram client.
 ## What You Will Learn
 
 - How to use Telegram as context for a local AI assistant.
-- How to connect Telegram to Codex or Obsidian without exposing broad write tools.
+- How to connect Telegram to Codex, Claude Code, Cursor, Cline, Roo Code, Aider, Continue, Gemini CLI, OpenCode, or Obsidian without exposing broad write tools.
 - How to get Telegram API `api_id` and `api_hash` from `my.telegram.org`.
 - How to troubleshoot `my.telegram.org ERROR` when creating a Telegram App.
 - How to build a read-only Telegram integration with Telethon or another MTProto client.
 - How to choose a safer alternative to broad Telegram MCP tools.
+
+## Works With
+
+This pattern is tool-agnostic. It can be used with local or agentic coding assistants such as OpenAI Codex, Claude Code, Cursor, Cline, Roo Code, Aider, Continue, Gemini CLI, OpenCode, GitHub Copilot-style agents, and Obsidian-based Markdown workflows.
 
 ## Publication Checklist
 
