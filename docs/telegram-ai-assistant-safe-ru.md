@@ -6,6 +6,8 @@
 
 Главная идея: Telegram можно читать как источник контекста, но агенту не нужно давать unrestricted доступ к отправке сообщений, секретам, личным чатам и полной истории.
 
+![Превью ошибки my.telegram.org says ERROR при создании Telegram application](../assets/my-telegram-org-error-preview.png)
+
 ## Если вы застряли на `my.telegram.org says ERROR`
 
 Для многих это самая сложная часть всего подключения Telegram к AI-ассистенту. До архитектуры, SQLite, Obsidian и Codex еще нужно получить `api_id` и `api_hash`, а `my.telegram.org` иногда отвечает просто:

@@ -6,6 +6,8 @@ It puts extra emphasis on the most confusing setup blocker: obtaining Telegram A
 
 The key idea: let the assistant read scoped work context, but do not expose direct write, edit, delete, contact, group, admin, or raw Telegram tools.
 
+![Preview of my.telegram.org showing the vague ERROR alert while creating a Telegram application](../assets/my-telegram-org-error-preview.png)
+
 ## If You Are Stuck At `my.telegram.org says ERROR`
 
 For many builders, this is the hardest part of connecting Telegram to an AI assistant. Before architecture, SQLite, Obsidian, Codex, or Claude Code, you first need `api_id` and `api_hash`, and `my.telegram.org` may respond with only:

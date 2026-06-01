@@ -6,6 +6,8 @@ This repository is a docs-only guide. It describes a safe local architecture for
 
 It puts extra emphasis on the most confusing setup blocker: getting `api_id` and `api_hash` from `my.telegram.org` when the Telegram application form only returns the vague `ERROR` message, especially for users in Russia or similar network environments.
 
+![Preview of my.telegram.org showing the vague ERROR alert while creating a Telegram application](assets/my-telegram-org-error-preview.png)
+
 ## If You Are Stuck At `my.telegram.org says ERROR`
 
 This is often the hardest part before any AI assistant integration starts. The guide includes a dedicated troubleshooting flow for:
