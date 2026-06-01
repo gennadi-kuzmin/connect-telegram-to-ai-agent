@@ -2,6 +2,8 @@
 
 This guide describes a practical way to use selected Telegram chats as context for a local AI assistant, Codex, or coding agent without giving that agent unrestricted access to your Telegram account.
 
+It also covers a common setup blocker: obtaining Telegram API `api_id` and `api_hash` from `my.telegram.org` when the application form returns `ERROR`.
+
 The key idea: let the assistant read scoped work context, but do not expose direct write, edit, delete, contact, group, admin, or raw Telegram tools.
 
 ## The Problem
@@ -122,12 +124,61 @@ If sending is added later, put it behind a dedicated send gateway with a kill sw
 Before setup or publication, verify the current availability of Telegram developer endpoints:
 
 - `my.telegram.org` may be unstable from some networks;
-- a VPN or proxy may be required;
+- a VPN or proxy may help open the site, but it may also break application creation if the VPN country does not match the Telegram phone number country;
 - login may require a QR flow or a code in the Telegram app;
 - session files should not be stored in public repositories, shared folders, or screenshots;
 - do not publish phone numbers, API ID/hash, real chat IDs, or real work chat names.
 
 This is not legal advice. Network and regulatory conditions change, so verify the current situation yourself.
+
+## Troubleshooting: my.telegram.org ERROR When Creating A Telegram App
+
+To read user chats through an MTProto client such as Telethon or TDLib, you need `api_id` and `api_hash`. The official path is to sign in at `my.telegram.org`, open `API development tools`, and create an application.
+
+In practice, users in Russia and similar network environments often hit:
+
+```text
+my.telegram.org says ERROR
+```
+
+or a similar failure when creating the Telegram application. Public articles and support threads point to several recurring causes:
+
+- VPN is enabled and the VPN country does not match the Telegram phone number country;
+- browser extensions, AdBlock, VPN extensions, stale cookies, or cache interfere with the form;
+- `App title` and `Short name` contain spaces, underscores, special characters, or an unusual format;
+- the description is too short or the fields look low-quality;
+- Telegram temporarily rate-limits the account after repeated attempts;
+- `my.telegram.org` is affected by DNS blocking while the HTTPS endpoint itself may still work.
+
+A practical checklist:
+
+1. Try a clean browser or incognito mode with extensions disabled.
+2. Use simple Latin-only `App title` and `Short name`, for example `WorkAssistant`.
+3. Add a real 1-2 sentence description and a normal URL such as `https://example.com`.
+4. If you use a Russian phone number, test without a foreign VPN: Telegram may reject application creation when IP country and phone number country do not match.
+5. If `my.telegram.org` does not open without VPN, review the community `hosts` workaround only if you understand how to revert it.
+
+One community workaround often mentioned is a temporary `hosts` entry:
+
+```text
+149.154.167.220 my.telegram.org
+```
+
+Important caveats:
+
+- this is not an official Telegram method;
+- the IP address can change;
+- remove the entry after obtaining `api_id` and `api_hash`;
+- do not automate repeated POST requests to `/apps/create`: that can make rate limiting or anti-abuse checks worse;
+- never publish your `api_id`, `api_hash`, phone number, or session file.
+
+Useful references:
+
+- [Telegram: Creating your Telegram Application](https://core.telegram.org/api/obtaining_api_id)
+- [Habr: getting api_id from Russia without VPN](https://habr.com/ru/sandbox/284878/)
+- [Habr: my.telegram.org ERROR guide](https://habr.com/ru/articles/923168/)
+- [GitHub discussion: API ID and API hash from Russian IP](https://github.com/Flowseal/zapret-discord-youtube/discussions/11494)
+- [Stack Overflow: my.telegram.org sends an ERROR](https://stackoverflow.com/questions/68965496/my-telegram-org-sends-an-error-when-i-want-to-create-an-api-id-hash-in-api-devel)
 
 ## Minimal Safe Setup
 

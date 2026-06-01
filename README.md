@@ -4,6 +4,8 @@
 
 This repository is a docs-only guide. It describes a safe local architecture for using selected Telegram chats as context for an AI assistant.
 
+It also covers a common setup blocker: getting `api_id` and `api_hash` from `my.telegram.org` when the Telegram application form returns `ERROR`, especially for users in Russia or similar network environments.
+
 ## Read The Guide
 
 - [Русская версия](docs/telegram-ai-assistant-safe-ru.md)
@@ -41,6 +43,15 @@ Telegram work account
 
 This is not a Telegram bot tutorial, a cloud service, or a full Telegram client. It is a pattern for building a narrow, local, safety-first context layer.
 
+## What You Will Learn
+
+- How to use Telegram as context for a local AI assistant.
+- How to connect Telegram to Codex or Obsidian without exposing broad write tools.
+- How to get Telegram API `api_id` and `api_hash` from `my.telegram.org`.
+- How to troubleshoot `my.telegram.org ERROR` when creating a Telegram App.
+- How to build a read-only Telegram integration with Telethon or another MTProto client.
+- How to choose a safer alternative to broad Telegram MCP tools.
+
 ## Publication Checklist
 
 Before publishing your own fork or implementation:
@@ -50,4 +61,3 @@ Before publishing your own fork or implementation:
 - [ ] Keep `.env`, `*.session`, SQLite databases, raw exports, attachments, and logs out of Git.
 - [ ] Use fake paths in examples.
 - [ ] Do not expose unrestricted send, edit, delete, admin, contact, or group-management tools to an AI assistant.
-
