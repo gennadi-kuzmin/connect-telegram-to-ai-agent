@@ -1,0 +1,53 @@
+# How to Connect Telegram to a Local AI Assistant Safely
+
+Практическая инструкция для тех, кто хочет подключить Telegram к локальному AI-ассистенту, Codex или coding agent, но не хочет отдавать агенту право писать, редактировать или удалять сообщения от своего имени.
+
+This repository is a docs-only guide. It describes a safe local architecture for using selected Telegram chats as context for an AI assistant.
+
+## Read The Guide
+
+- [Русская версия](docs/telegram-ai-assistant-safe-ru.md)
+- [English version](docs/telegram-ai-assistant-safe-en.md)
+- [Example config](examples/config.example.yaml)
+
+## Short Version
+
+Use Telegram as a source of work context, not as an unrestricted agent tool.
+
+Recommended flow:
+
+```text
+Telegram work account
+  -> read-only Telethon / MTProto sync
+  -> explicit allowlist of selected work chats
+  -> local SQLite index
+  -> compact Markdown / Obsidian context
+  -> local AI assistant
+  -> optional draft queue
+  -> manual approval before any send
+```
+
+## Safety Defaults
+
+- Read-only first.
+- Allowlist first.
+- Local storage first.
+- No secrets in Git.
+- No full Telegram history in prompts.
+- No auto-send.
+- No broad Telegram MCP tools exposed directly to the assistant.
+
+## What This Is Not
+
+This is not a Telegram bot tutorial, a cloud service, or a full Telegram client. It is a pattern for building a narrow, local, safety-first context layer.
+
+## Publication Checklist
+
+Before publishing your own fork or implementation:
+
+- [ ] Remove real chat IDs, names, phone numbers, and screenshots.
+- [ ] Remove API ID, API hash, bot tokens, and session files.
+- [ ] Keep `.env`, `*.session`, SQLite databases, raw exports, attachments, and logs out of Git.
+- [ ] Use fake paths in examples.
+- [ ] Do not expose unrestricted send, edit, delete, admin, contact, or group-management tools to an AI assistant.
+

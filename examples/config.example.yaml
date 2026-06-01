@@ -1,0 +1,55 @@
+# Example config for a local Telegram -> AI assistant context layer.
+# Values are fake. Do not put real secrets in this file.
+
+app:
+  name: telegram-ai-assistant
+  environment: local
+  timezone: UTC
+
+telegram:
+  # Fill these through .env, not in YAML.
+  api_id_env: TELEGRAM_API_ID
+  api_hash_env: TELEGRAM_API_HASH
+  session_path: "/home/you/.local/share/telegram-ai-assistant/work.session"
+
+  # Safe default: only selected chats.
+  selection_mode: "allowlist"
+  include_archive: false
+  initial_history_days: 7
+  allowlist_chat_ids:
+    - "CHAT_ID_1"
+    - "GROUP_CHAT_ID_1"
+  blacklist_chat_ids: []
+
+storage:
+  sqlite_path: "./data/app.sqlite"
+  raw_json_dir: "./data/raw"
+  attachments_dir: "./data/attachments"
+  logs_dir: "./logs"
+
+markdown_context:
+  root_folder: "./Telegram Context"
+  update_generated_blocks_only: true
+  never_delete_files: true
+  recent_limit_per_chat: 8
+
+privacy:
+  llm_context_mode: "summary_only" # summary_only | soft_masking | full
+  store_full_message_text: true
+  store_attachment_metadata: true
+  download_attachments: false
+
+security:
+  pause_all_sending: true
+  expose_destructive_tools_to_assistant: false
+  max_search_results: 20
+  max_context_chars: 12000
+
+future_approval_flow:
+  required_for_every_message: true
+  countdown_seconds: 3
+  draft_expiry_minutes: 30
+  require_approval_token: true
+  min_seconds_between_sends: 8
+  max_messages_per_minute: 5
+  max_messages_per_hour: 60

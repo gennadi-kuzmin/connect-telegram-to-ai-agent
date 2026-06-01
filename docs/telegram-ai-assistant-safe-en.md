@@ -1,0 +1,237 @@
+# How to Connect Telegram to a Local AI Assistant Safely
+
+This guide describes a practical way to use selected Telegram chats as context for a local AI assistant, Codex, or coding agent without giving that agent unrestricted access to your Telegram account.
+
+The key idea: let the assistant read scoped work context, but do not expose direct write, edit, delete, contact, group, admin, or raw Telegram tools.
+
+## The Problem
+
+Telegram often contains real work context: decisions, tasks, agreements, links, files, and status updates. An AI assistant can be much more useful when it can retrieve that context.
+
+Direct access is risky:
+
+- ready-made MCP servers may expose broad Telegram tools;
+- an agent may be able to send, edit, or delete messages;
+- personal chats and work chats can be mixed accidentally;
+- dumping full chat history into prompts is unsafe and inefficient;
+- API hashes, session files, raw exports, and local databases can leak through Git or screenshots.
+
+The safer path is to build a narrow read-only layer first.
+
+## Design Principles
+
+1. **Read-only first.** The first version reads only. No sending, editing, deleting, group management, contacts, or profile changes.
+2. **Allowlist first.** Index only explicitly selected work chats.
+3. **Local first.** Keep SQLite, session files, and generated context local.
+4. **No secrets in Git.** Never commit API hashes, session files, tokens, databases, raw exports, attachments, or logs.
+5. **No full-history prompt stuffing.** Give the assistant compact context, not the entire Telegram history.
+6. **Source references.** Summaries, tasks, and conclusions should point back to chat, date, message ID, or local source ID.
+7. **No auto-send.** The assistant may draft replies later, but sending requires explicit human approval.
+
+## Recommended Architecture
+
+```text
+Telegram work account
+  -> Telethon / MTProto read-only adapter
+  -> scope filter: allowlist + blacklist + archive exclusion
+  -> SQLite: chats, messages, attachment metadata
+  -> compact Markdown / Obsidian context
+  -> AI assistant search and summarization
+  -> optional draft queue
+  -> manual approval before send
+```
+
+### Telegram access layer
+
+Use a narrow adapter over MTProto, for example with Telethon. In the read-only MVP it should expose only:
+
+- list selected chats;
+- read messages;
+- sync recent history;
+- store attachment metadata;
+- close the connection.
+
+The public assistant-facing contract should not include methods for sending, editing, deleting, contacts, groups, profile changes, admin actions, or arbitrary raw Telegram calls.
+
+### Scope filter
+
+Use conservative defaults:
+
+```yaml
+telegram:
+  selection_mode: allowlist
+  include_archive: false
+  allowlist_chat_ids: []
+  blacklist_chat_ids: []
+```
+
+Even if folder filtering is available, an explicit allowlist is easier to audit.
+
+### Local SQLite index
+
+Store normalized chats, messages, and attachment metadata locally. Start with simple full-text or keyword search and capped result sets. Add vector search only after the read-only layer is safe.
+
+### Compact Markdown / Obsidian context
+
+Do not feed raw Telegram history directly into prompts. Generate a compact context layer instead:
+
+- `Telegram Context/_index.md`;
+- one note per selected chat;
+- daily notes;
+- task candidate review queue.
+
+Generated Markdown should update generated blocks only and preserve user-written text.
+
+### Draft queue and approval
+
+This belongs after the read-only MVP. If you add sending later, the flow should be:
+
+```text
+draft -> pending_review -> approved -> countdown -> sent
+```
+
+This flow should never be allowed:
+
+```text
+draft -> sent
+```
+
+## Why Not Bot API
+
+Telegram Bot API is for bot accounts. It is not a safe general solution for reading a user's personal account chats like a normal Telegram client.
+
+For client-level access you usually need MTProto, using a library such as Telethon or TDLib. That power is exactly why your own scope and permission boundaries matter.
+
+## Why Not A Broad Telegram MCP Directly
+
+A ready-made Telegram MCP server can be useful, but broad tool exposure is the risk. If a server exposes message sending, editing, deleting, group management, contact management, profile changes, or raw API calls, do not give those tools directly to an autonomous assistant.
+
+A safer pattern is:
+
+```text
+broad Telegram library
+  -> your narrow read-only adapter
+  -> local index
+  -> limited assistant commands
+```
+
+If sending is added later, put it behind a dedicated send gateway with a kill switch, approval token, blacklist, rate limits, and audit log.
+
+## Notes For Russia And Similar Environments
+
+Before setup or publication, verify the current availability of Telegram developer endpoints:
+
+- `my.telegram.org` may be unstable from some networks;
+- a VPN or proxy may be required;
+- login may require a QR flow or a code in the Telegram app;
+- session files should not be stored in public repositories, shared folders, or screenshots;
+- do not publish phone numbers, API ID/hash, real chat IDs, or real work chat names.
+
+This is not legal advice. Network and regulatory conditions change, so verify the current situation yourself.
+
+## Minimal Safe Setup
+
+Example `.env` with fake values:
+
+```env
+TELEGRAM_API_ID=123456
+TELEGRAM_API_HASH=replace_me
+TELEGRAM_SESSION_PATH=/home/you/.local/share/telegram-ai-assistant/work.session
+```
+
+Example `config.yaml`:
+
+```yaml
+telegram:
+  selection_mode: allowlist
+  include_archive: false
+  initial_history_days: 7
+  allowlist_chat_ids:
+    - "CHAT_ID_1"
+    - "GROUP_CHAT_ID_1"
+  blacklist_chat_ids: []
+
+obsidian:
+  root_folder: "Telegram Context"
+
+security:
+  pause_all_sending: true
+
+privacy:
+  llm_context_mode: "summary_only"
+```
+
+## Core Commands
+
+The module name below is a placeholder. Replace it with your own project package.
+
+Initialize local DB:
+
+```bash
+PYTHONPATH=app/backend ./.venv/bin/python -m telegram_ai_assistant.cli init-db \
+  --db ./data/app.sqlite
+```
+
+Sync the last N days in read-only mode:
+
+```bash
+PYTHONPATH=app/backend ./.venv/bin/python -m telegram_ai_assistant.cli sync-last-days \
+  --db ./data/app.sqlite \
+  --env-file ./.env \
+  --config ./config.yaml \
+  --days 2
+```
+
+Build compact notes:
+
+```bash
+PYTHONPATH=app/backend ./.venv/bin/python -m telegram_ai_assistant.cli build-context-notes \
+  --db ./data/app.sqlite \
+  --obsidian-root "./Telegram Context" \
+  --recent-limit 8
+```
+
+Extract task candidates for human review:
+
+```bash
+PYTHONPATH=app/backend ./.venv/bin/python -m telegram_ai_assistant.cli extract-task-candidates \
+  --db ./data/app.sqlite \
+  --obsidian-root "./Telegram Context" \
+  --existing-tasks-root "./Tasks" \
+  --limit 200
+```
+
+The task candidate command should create a review queue, not real tasks automatically.
+
+## Safety Checklist
+
+- [ ] Session files are outside the repository.
+- [ ] `.env`, `*.session`, SQLite DB, raw exports, attachments, and logs are gitignored.
+- [ ] Default mode is read-only.
+- [ ] No send/edit/delete code path is exposed to the assistant in the MVP.
+- [ ] The allowlist is explicit.
+- [ ] Archived chats are excluded by default.
+- [ ] Search results are capped.
+- [ ] Generated Markdown updates generated blocks only.
+- [ ] Every generated task or summary keeps source references.
+- [ ] Public docs and screenshots do not reveal private chats, chat IDs, tokens, phone numbers, or company secrets.
+
+## Future Work
+
+- semantic summaries across chats, meetings, tasks, and decisions;
+- a system-wide work digest;
+- reply draft queue;
+- desktop approval app;
+- send gateway with kill switch, approval token, blacklist, rate limits, and audit log;
+- per-chat style memory.
+
+## Publication Checklist
+
+Before publishing:
+
+- [ ] scan for real company, chat, and person names;
+- [ ] scan for absolute paths that include your username;
+- [ ] scan for API keys, hashes, tokens, and phone numbers;
+- [ ] verify that SQLite databases, raw exports, attachments, and logs are not included;
+- [ ] verify that the text does not recommend unrestricted Telegram write tools;
+- [ ] ask someone without your internal context to read it.
